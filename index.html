@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RapidResponse — Emergency Crisis Platform for Hospitality</title>
+  <meta name="description" content="Instantly detect, report, and synchronize crisis response across your hospitality venue. Connecting guests, staff, and first responders in real time." />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* ═══════════════════════════════════════════
+       LANDING PAGE — 3D SCENE + HERO
+    ═══════════════════════════════════════════ */
+
+    /* Floating particle canvas */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* ── HERO ─────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 40px;
+      padding: 100px 60px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left { z-index: 2; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 18px;
+      background: rgba(255,45,74,0.08);
+      border: 1px solid rgba(255,45,74,0.22);
+      border-radius: 30px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 28px;
+      backdrop-filter: blur(10px);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin-bottom: 40px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .hero-stat { text-align: left; }
+    .hero-stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    /* ── 3D ORB SCENE ─────────────────────────── */
+    .hero-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 500px;
+      z-index: 2;
+      perspective: 800px;
+    }
+
+    /* 3D Radar Plane — rotateX creates depth */
+    .radar-3d-plane {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) rotateX(65deg);
+      width: 420px;
+      height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radar-3d-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255,45,74,0.2);
+      animation: radar-3d-pulse 3s ease-out infinite;
+    }
+    .radar-3d-ring:nth-child(1) { width: 80px;  height: 80px;  animation-delay: 0s;    border-color: rgba(0,212,255,0.4); }
+    .radar-3d-ring:nth-child(2) { width: 160px; height: 160px; animation-delay: 0.6s;  border-color: rgba(0,212,255,0.3); }
+    .radar-3d-ring:nth-child(3) { width: 240px; height: 240px; animation-delay: 1.2s;  border-color: rgba(255,45,74,0.25); }
+    .radar-3d-ring:nth-child(4) { width: 320px; height: 320px; animation-delay: 1.8s;  border-color: rgba(255,45,74,0.15); }
+    .radar-3d-ring:nth-child(5) { width: 400px; height: 400px; animation-delay: 2.4s;  border-color: rgba(255,45,74,0.08); }
+
+    @keyframes radar-3d-pulse {
+      0%   { transform: scale(0.3); opacity: 1; }
+      100% { transform: scale(1);   opacity: 0; }
+    }
+
+    /* 3D Orb — the centerpiece */
+    .orb-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: orb-float 6s ease-in-out infinite;
+    }
+
+    @keyframes orb-float {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+      50%       { transform: translate(-50%, -50%) translateY(-20px); }
+    }
+
+    .orb {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%,
+        rgba(255,107,53,0.9) 0%,
+        rgba(255,45,74,0.95) 40%,
+        rgba(180,0,30,1) 80%,
+        rgba(80,0,10,1) 100%
+      );
+      box-shadow:
+        0 0 0 12px rgba(255,45,74,0.08),
+        0 0 0 28px rgba(255,45,74,0.04),
+        0 0 80px rgba(255,45,74,0.6),
+        0 0 160px rgba(255,45,74,0.25),
+        0 30px 80px rgba(0,0,0,0.8),
+        inset 0 8px 20px rgba(255,160,100,0.4),
+        inset 0 -6px 16px rgba(0,0,0,0.6);
+      animation: orb-rotate 12s linear infinite;
+      position: relative;
+    }
+
+    /* Shine highlight on orb */
+    .orb::before {
+      content: '';
+      position: absolute;
+      top: 15%;
+      left: 20%;
+      width: 35%;
+      height: 28%;
+      background: radial-gradient(ellipse, rgba(255,220,180,0.6) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    /* Rotating ring around orb */
+    .orb::after {
+      content: '';
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: rgba(255,107,53,0.7);
+      border-right-color: rgba(255,45,74,0.4);
+      animation: orb-ring-spin 3s linear infinite;
+    }
+
+    @keyframes orb-rotate {
+      0%   { filter: hue-rotate(0deg) brightness(1); }
+      50%  { filter: hue-rotate(15deg) brightness(1.15); }
+      100% { filter: hue-rotate(0deg) brightness(1); }
+    }
+
+    @keyframes orb-ring-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Secondary decorative rings */
+    .orb-ring-outer {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      border: 1px solid rgba(255,107,53,0.25);
+      animation: orb-ring-spin 8s linear infinite reverse;
+    }
+    .orb-ring-outer:nth-child(1) {
+      width: 260px; height: 260px;
+      margin: -130px 0 0 -130px;
+      border-style: dashed;
+      border-color: rgba(0,212,255,0.2);
+    }
+    .orb-ring-outer:nth-child(2) {
+      width: 310px; height: 310px;
+      margin: -155px 0 0 -155px;
+      animation-duration: 15s;
+      border-color: rgba(255,45,74,0.12);
+    }
+
+    /* Icon locked in orb center */
+    .orb-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      filter: drop-shadow(0 0 20px rgba(255,200,100,0.8));
+    }
+
+    /* ── ROLE CARDS ───────────────────────────── */
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 60px 80px;
+    }
+
+    .role-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 16px;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s, border-color 0.3s, background 0.3s;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(24px);
+      transform-style: preserve-3d;
+    }
+
+    /* Top shine on card */
+    .role-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      transition: opacity 0.3s;
+    }
+
+    /* Color fill on hover */
+    .role-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s;
+      border-radius: inherit;
+    }
+    .role-card:hover::after { opacity: 1; }
+
+    .role-card.guest::after     { background: radial-gradient(circle at 50% 0%, rgba(0,212,255,0.12), transparent 70%); }
+    .role-card.staff::after     { background: radial-gradient(circle at 50% 0%, rgba(255,107,53,0.12), transparent 70%); }
+    .role-card.manager::after   { background: radial-gradient(circle at 50% 0%, rgba(124,58,237,0.12), transparent 70%); }
+    .role-card.responder::after { background: radial-gradient(circle at 50% 0%, rgba(0,255,136,0.12), transparent 70%); }
+
+    .role-card:hover {
+      transform: translateY(-10px) rotateX(3deg);
+      border-color: rgba(255,255,255,0.18);
+    }
+
+    .role-card.guest:hover     { box-shadow: 0 20px 60px rgba(0,212,255,0.2), 0 0 30px rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.3); }
+    .role-card.staff:hover     { box-shadow: 0 20px 60px rgba(255,107,53,0.2), 0 0 30px rgba(255,107,53,0.1); border-color: rgba(255,107,53,0.3); }
+    .role-card.manager:hover   { box-shadow: 0 20px 60px rgba(124,58,237,0.2), 0 0 30px rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3); }
+    .role-card.responder:hover { box-shadow: 0 20px 60px rgba(0,255,136,0.2), 0 0 30px rgba(0,255,136,0.1); border-color: rgba(0,255,136,0.3); }
+
+    .role-icon {
+      width: 68px; height: 68px;
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      position: relative;
+      z-index: 1;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+    }
+    .role-card:hover .role-icon { transform: translateY(-4px) scale(1.1); }
+
+    .role-card.guest     .role-icon { background: rgba(0,212,255,0.12);  border: 1px solid rgba(0,212,255,0.25);  box-shadow: 0 0 20px rgba(0,212,255,0.1); }
+    .role-card.staff     .role-icon { background: rgba(255,107,53,0.12); border: 1px solid rgba(255,107,53,0.25); box-shadow: 0 0 20px rgba(255,107,53,0.1); }
+    .role-card.manager   .role-icon { background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.25); box-shadow: 0 0 20px rgba(124,58,237,0.1); }
+    .role-card.responder .role-icon { background: rgba(0,255,136,0.12);  border: 1px solid rgba(0,255,136,0.25);  box-shadow: 0 0 20px rgba(0,255,136,0.1); }
+
+    .role-card.guest:hover     .role-icon { box-shadow: 0 0 40px rgba(0,212,255,0.4); }
+    .role-card.staff:hover     .role-icon { box-shadow: 0 0 40px rgba(255,107,53,0.4); }
+    .role-card.manager:hover   .role-icon { box-shadow: 0 0 40px rgba(124,58,237,0.4); }
+    .role-card.responder:hover .role-icon { box-shadow: 0 0 40px rgba(0,255,136,0.4); }
+
+    .role-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      position: relative;
+      z-index: 1;
+      letter-spacing: 0.01em;
+    }
+    .role-card.guest     .role-name { color: var(--blue); }
+    .role-card.staff     .role-name { color: var(--orange); }
+    .role-card.manager   .role-name { color: var(--purple-bright); }
+    .role-card.responder .role-name { color: var(--green); }
+
+    .role-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+
+    .role-arrow {
+      font-size: 14px;
+      opacity: 0;
+      position: relative;
+      z-index: 1;
+      transform: translateX(-6px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .role-card:hover .role-arrow { opacity: 1; transform: translateX(0); }
+
+    /* ── FEATURES MARQUEE ─────────────────────── */
+    .features-strip {
+      background: rgba(0,0,0,0.4);
+      border-top: 1px solid var(--glass-border);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 18px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .features-strip::before,
+    .features-strip::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 120px;
+      z-index: 2;
+    }
+    .features-strip::before { left: 0; background: linear-gradient(to right, var(--bg-primary), transparent); }
+    .features-strip::after  { right: 0; background: linear-gradient(to left, var(--bg-primary), transparent); }
+
+    .features-strip-inner {
+      display: flex;
+      gap: 40px;
+      animation: strip-scroll 25s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes strip-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    .strip-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: color 0.2s;
+    }
+    .strip-item:hover { color: var(--text-primary); }
+
+    .strip-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red-glow);
+    }
+
+    /* ── HOW IT WORKS ─────────────────────────── */
+    .how-section {
+      padding: 100px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 16px;
+      padding: 5px 14px;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.18);
+      border-radius: 20px;
+    }
+
+    .flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-top: 60px;
+      position: relative;
+    }
+
+    /* Connecting neon line */
+    .flow-diagram::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 5%;
+      right: 5%;
+      height: 1px;
+      background: linear-gradient(90deg,
+        transparent,
+        rgba(255,45,74,0.5),
+        rgba(0,212,255,0.5),
+        rgba(0,212,255,0.5),
+        rgba(0,255,136,0.5),
+        transparent
+      );
+      transform: translateY(-50%);
+      animation: flow-line 3s ease-in-out infinite;
+    }
+
+    @keyframes flow-line {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    .flow-step {
+      flex: 1;
+      max-width: 200px;
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      position: relative;
+      backdrop-filter: blur(24px);
+      transition: var(--transition);
+      z-index: 1;
+    }
+    .flow-step:hover {
+      transform: translateY(-8px);
+      border-color: rgba(0,212,255,0.25);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.5), 0 0 30px rgba(0,212,255,0.1);
+    }
+
+    .flow-step-num {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--red), var(--orange));
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      margin: 0 auto 14px;
+      box-shadow: 0 0 20px rgba(255,45,74,0.4);
+    }
+    .flow-step-icon { font-size: 30px; margin-bottom: 12px; }
+    .flow-step-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; letter-spacing: -0.01em; }
+    .flow-step-desc  { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+    .flow-arrow {
+      color: transparent;
+      padding: 0 12px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+      width: 40px;
+    }
+
+    /* ── FOOTER ───────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding: 40px 24px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 13px;
+      color: var(--text-muted);
+      background: rgba(0,0,0,0.3);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ── ANIMATIONS ───────────────────────────── */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up {
+      animation: fade-up 0.7s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      opacity: 0;
+    }
+
+    /* ── RESPONSIVE ───────────────────────────── */
+    @media (max-width: 1100px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding: 100px 32px 40px; }
+      .hero-left { order: 2; }
+      .hero-right { order: 1; height: 350px; }
+      .hero-subtitle { margin: 0 auto 32px; }
+      .hero-stats { justify-content: center; }
+      .role-grid { grid-template-columns: repeat(2, 1fr); padding: 0 32px 60px; }
+      .how-section { padding: 80px 32px; }
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 90px 20px 30px; }
+      .role-grid { padding: 0 20px 50px; gap: 12px; }
+      .how-section { padding: 60px 20px; }
+      .flow-diagram { flex-direction: column; align-items: stretch; gap: 12px; }
+      .flow-diagram::before { display: none; }
+      .flow-step { max-width: 100%; }
+      .flow-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── PARTICLE CANVAS ── -->
+<canvas id="particle-canvas"></canvas>
+
+<div class="page-wrapper">
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">
+      <div class="brand-icon">🚨</div>
+      RapidResponse
+    </a>
+    <div class="navbar-actions">
+      <span class="status-dot live"></span>
+      <span style="font-size:12px; color:var(--text-secondary); font-weight:600; letter-spacing:0.04em">SYSTEM ONLINE</span>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <!-- Left Content -->
+    <div class="hero-left">
+      <div class="hero-eyebrow animate-fade-up" style="animation-delay:0.1s">
+        <span class="status-dot alert"></span>
+        Live Crisis Coordination Platform
+      </div>
+
+      <h1 class="animate-fade-up" style="animation-delay:0.2s">
+        <span class="gradient-text">Instant Emergency</span><br />
+        Response for Every<br />Hospitality Venue
+      </h1>
+
+      <p class="hero-subtitle animate-fade-up" style="animation-delay:0.35s">
+        Bridge the communication gap between distressed guests, on-site staff,
+        and first responders — in real time. Every second saved is a life protected.
+      </p>
+
+      <div class="hero-stats animate-fade-up" style="animation-delay:0.45s">
+        <div class="hero-stat">
+          <div class="hero-stat-value gradient-text">&lt;3s</div>
+          <div class="hero-stat-label">Alert Speed</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" style="color:var(--blue)">4</div>
+          <div class="hero-stat-label">Roles Connected</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value" style="color:var(--green)">AI</div>
+          <div class="hero-stat-label">Powered</div>
+        </div>
+      </div>
+
+      <p class="animate-fade-up" style="animation-delay:0.5s; font-weight:700; color:var(--text-muted); font-size:11px; text-transform:uppercase; letter-spacing:0.12em; margin-bottom:8px;">
+        ↓ Select your role to enter
+      </p>
+    </div>
+
+    <!-- Right — 3D Orb Scene -->
+    <div class="hero-right animate-fade-up" style="animation-delay:0.3s">
+      <!-- Outer decorative rings -->
+      <div class="orb-ring-outer"></div>
+      <div class="orb-ring-outer"></div>
+
+      <!-- Floating Orb -->
+      <div class="orb-container">
+        <div class="orb">
+          <div class="orb-icon">🚨</div>
+        </div>
+      </div>
+
+      <!-- 3D Radar plane beneath orb -->
+      <div class="radar-3d-plane">
+        <div class="radar-3d-ring"></div>
+        <div class="radar-3d-ring"></div>
+        <div class="radar-3d-ring"></div>
+        <div class="radar-3d-ring"></div>
+        <div class="radar-3d-ring"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ROLE ENTRY CARDS ── -->
+  <div class="role-grid" id="role-grid">
+    <a href="guest.html" class="role-card guest" id="enter-guest" onclick="setRole('guest')">
+      <div class="role-icon">🆘</div>
+      <div class="role-name">Guest</div>
+      <div class="role-desc">Send SOS, get AI crisis guidance &amp; real-time help status</div>
+      <div class="role-arrow">→</div>
+    </a>
+    <a href="staff.html" class="role-card staff" id="enter-staff" onclick="setRole('staff')">
+      <div class="role-icon">👨‍💼</div>
+      <div class="role-name">Staff</div>
+      <div class="role-desc">Receive live alerts, coordinate response, assign tasks</div>
+      <div class="role-arrow">→</div>
+    </a>
+    <a href="manager.html" class="role-card manager" id="enter-manager" onclick="setRole('manager')">
+      <div class="role-icon">🏨</div>
+      <div class="role-name">Manager</div>
+      <div class="role-desc">Full overview, escalation controls &amp; incident analytics</div>
+      <div class="role-arrow">→</div>
+    </a>
+    <a href="responder.html" class="role-card responder" id="enter-responder" onclick="setRole('responder')">
+      <div class="role-icon">🚒</div>
+      <div class="role-name">Responder</div>
+      <div class="role-desc">AI-generated briefings, maps &amp; live situation updates</div>
+      <div class="role-arrow">→</div>
+    </a>
+  </div>
+
+  <!-- ── FEATURES MARQUEE ── -->
+  <div class="features-strip">
+    <div class="features-strip-inner">
+      <span class="strip-item"><span class="strip-dot"></span> Real-Time Firebase Sync</span>
+      <span class="strip-item"><span class="strip-dot"></span> Gemini AI Guidance</span>
+      <span class="strip-item"><span class="strip-dot"></span> One-Tap SOS</span>
+      <span class="strip-item"><span class="strip-dot"></span> Auto Escalation</span>
+      <span class="strip-item"><span class="strip-dot"></span> Multi-Role Dashboard</span>
+      <span class="strip-item"><span class="strip-dot"></span> GPS Location Share</span>
+      <span class="strip-item"><span class="strip-dot"></span> Incident Analytics</span>
+      <span class="strip-item"><span class="strip-dot"></span> Sound Alerts</span>
+      <span class="strip-item"><span class="strip-dot"></span> AI Briefings</span>
+      <!-- Duplicate for loop -->
+      <span class="strip-item"><span class="strip-dot"></span> Real-Time Firebase Sync</span>
+      <span class="strip-item"><span class="strip-dot"></span> Gemini AI Guidance</span>
+      <span class="strip-item"><span class="strip-dot"></span> One-Tap SOS</span>
+      <span class="strip-item"><span class="strip-dot"></span> Auto Escalation</span>
+      <span class="strip-item"><span class="strip-dot"></span> Multi-Role Dashboard</span>
+      <span class="strip-item"><span class="strip-dot"></span> GPS Location Share</span>
+      <span class="strip-item"><span class="strip-dot"></span> Incident Analytics</span>
+      <span class="strip-item"><span class="strip-dot"></span> Sound Alerts</span>
+      <span class="strip-item"><span class="strip-dot"></span> AI Briefings</span>
+    </div>
+  </div>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section class="how-section">
+    <div class="text-center mb-32">
+      <div class="section-eyebrow">Protocol</div>
+      <h2>From Distress to Resolution in <span class="gradient-text">Seconds</span></h2>
+      <p style="margin-top:12px; max-width:480px; margin-left:auto; margin-right:auto;">Five synchronized steps power our rapid emergency response pipeline — from guest alert to full resolution.</p>
+    </div>
+
+    <div class="flow-diagram">
+      <div class="flow-step">
+        <div class="flow-step-num">1</div>
+        <div class="flow-step-icon">🆘</div>
+        <div class="flow-step-title">Guest Alerts</div>
+        <div class="flow-step-desc">One-tap SOS with auto location &amp; incident type</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-num">2</div>
+        <div class="flow-step-icon">📡</div>
+        <div class="flow-step-title">Instant Broadcast</div>
+        <div class="flow-step-desc">All staff notified simultaneously in real time</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-num">3</div>
+        <div class="flow-step-icon">👨‍💼</div>
+        <div class="flow-step-title">Staff Responds</div>
+        <div class="flow-step-desc">Acknowledge, assign, and coordinate on-site action</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-num">4</div>
+        <div class="flow-step-icon">🚒</div>
+        <div class="flow-step-title">Responders Briefed</div>
+        <div class="flow-step-desc">AI summary + maps ready before they arrive</div>
+      </div>
+      <div class="flow-arrow"></div>
+      <div class="flow-step">
+        <div class="flow-step-num" style="background: linear-gradient(135deg, var(--green), #00cc6a); box-shadow: 0 0 20px var(--green-glow);">5</div>
+        <div class="flow-step-icon">✅</div>
+        <div class="flow-step-title">Resolved</div>
+        <div class="flow-step-desc">Incident closed with full audit trail + analytics</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="brand-icon" style="width:28px;height:28px;font-size:14px;border-radius:8px">🚨</div>
+        <strong style="color:var(--text-secondary);font-family:'Space Grotesk',sans-serif">RapidResponse</strong>
+      </div>
+      <p>Built for Google Solution Challenge 2025 &nbsp;·&nbsp; Protecting lives through technology</p>
+    </div>
+  </footer>
+
+</div><!-- /page-wrapper -->
+
+<div id="toast-container"></div>
+
+<!-- ── PARTICLE SYSTEM ── -->
+<script>
+(function() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const COLORS = [
+    'rgba(255,45,74,',
+    'rgba(0,212,255,',
+    'rgba(0,255,136,',
+    'rgba(124,58,237,',
+    'rgba(255,107,53,',
+  ];
+
+  function createParticle() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      alpha: Math.random() * 0.6 + 0.2,
+      life: Math.random() * 200 + 100,
+      age: 0,
+    };
+  }
+
+  for (let i = 0; i < 80; i++) particles.push(createParticle());
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach((p, i) => {
+      p.age++;
+      if (p.age > p.life) { particles[i] = createParticle(); return; }
+      const fade = Math.min(p.age / 30, 1) * Math.min((p.life - p.age) / 30, 1);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + (p.alpha * fade) + ')';
+      ctx.fill();
+      p.x += p.vx;
+      p.y += p.vy;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+<script src="js/firebase-config.js"></script>
+<script>
+  function setRole(role) {
+    if (typeof Session !== 'undefined') Session.setRole(role);
+  }
+
+  // Staggered role card entrance
+  document.querySelectorAll('.role-card').forEach((card, i) => {
+    card.style.opacity = '0';
+    card.style.transform = 'translateY(40px)';
+    setTimeout(() => {
+      card.style.transition = 'opacity 0.6s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+      card.style.opacity = '1';
+      card.style.transform = 'translateY(0)';
+    }, 600 + i * 120);
+  });
+
+  // Tilt effect on role cards
+  document.querySelectorAll('.role-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left - r.width  / 2) / (r.width  / 2);
+      const y = (e.clientY - r.top  - r.height / 2) / (r.height / 2);
+      card.style.transform = `translateY(-10px) rotateX(${-y*6}deg) rotateY(${x*6}deg)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+</script>
+</body>
+</html>

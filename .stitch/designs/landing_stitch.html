@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RapidResponse | Tactical Emergency Crisis Platform</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Manrope:wght@300;400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed-variant": "#00586c",
+                    "error": "#ff7351",
+                    "tertiary-dim": "#ff7442",
+                    "surface-dim": "#0a0e16",
+                    "surface-container-low": "#0f131c",
+                    "on-surface": "#eef0fb",
+                    "on-secondary-container": "#eefaff",
+                    "on-secondary": "#004352",
+                    "primary-dim": "#e6133b",
+                    "on-tertiary-container": "#370b00",
+                    "tertiary": "#ff8257",
+                    "surface-tint": "#ff8d8e",
+                    "outline-variant": "#444851",
+                    "on-primary": "#640013",
+                    "on-tertiary-fixed-variant": "#6c1e00",
+                    "error-dim": "#d53d18",
+                    "on-secondary-fixed": "#003a47",
+                    "on-primary-fixed": "#000000",
+                    "surface-container-lowest": "#000000",
+                    "surface-container-high": "#1b202a",
+                    "primary-fixed-dim": "#ff5963",
+                    "tertiary-fixed-dim": "#ff7d50",
+                    "on-background": "#eef0fb",
+                    "surface-bright": "#262c38",
+                    "surface": "#0a0e16",
+                    "tertiary-container": "#fe6a34",
+                    "on-primary-fixed-variant": "#600011",
+                    "primary-container": "#ff7579",
+                    "primary-fixed": "#ff7579",
+                    "error-container": "#b92902",
+                    "inverse-primary": "#c0002d",
+                    "outline": "#72757f",
+                    "surface-container": "#151a23",
+                    "secondary-dim": "#00c3eb",
+                    "on-error-container": "#ffd2c8",
+                    "inverse-surface": "#f9f9ff",
+                    "secondary-fixed-dim": "#1cd5ff",
+                    "background": "#0a0e16",
+                    "secondary-container": "#00677e",
+                    "primary": "#ff8d8e",
+                    "surface-container-highest": "#202631",
+                    "secondary-fixed": "#79dfff",
+                    "on-tertiary": "#4e1300",
+                    "on-primary-container": "#4e000c",
+                    "on-tertiary-fixed": "#330900",
+                    "surface-variant": "#202631",
+                    "tertiary-fixed": "#ff9470",
+                    "on-error": "#450900",
+                    "secondary": "#00d2fd",
+                    "on-surface-variant": "#a8abb5",
+                    "inverse-on-surface": "#51555e"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "fontFamily": {
+                    "headline": ["Space Grotesk"],
+                    "body": ["Manrope"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .glass-panel {
+            background: rgba(32, 38, 49, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .scan-line {
+            background: linear-gradient(to bottom, transparent 50%, rgba(114, 117, 127, 0.05) 50%);
+            background-size: 100% 4px;
+        }
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 30s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .hero-orb-glow {
+            box-shadow: 0 0 80px 20px rgba(255, 141, 142, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary/30 selection:text-primary overflow-x-hidden">
+<!-- Grid Overlay -->
+<div class="fixed inset-0 pointer-events-none z-0 opacity-10">
+<div class="absolute inset-0 scan-line"></div>
+<div class="absolute inset-0" style="background-image: radial-gradient(circle at 2px 2px, rgba(114, 117, 127, 0.15) 1px, transparent 0); background-size: 40px 40px;"></div>
+</div>
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-slate-950/60 backdrop-blur-xl flex justify-between items-center px-8 h-20 max-w-full shadow-[0_8px_32px_0_rgba(0,210,253,0.04)]">
+<div class="flex items-center gap-2">
+<span class="text-2xl font-bold tracking-tighter bg-gradient-to-br from-rose-400 to-rose-600 bg-clip-text text-transparent font-headline">🚨 RapidResponse</span>
+</div>
+<div class="hidden md:flex items-center gap-8 font-headline tracking-tight">
+<a class="text-rose-400 border-b-2 border-rose-500 pb-1 font-medium" href="#">Platform</a>
+<a class="text-slate-400 font-medium hover:text-slate-100 transition-all duration-300 ease-out" href="#">Roles</a>
+<a class="text-slate-400 font-medium hover:text-slate-100 transition-all duration-300 ease-out" href="#">Process</a>
+<a class="text-slate-400 font-medium hover:text-slate-100 transition-all duration-300 ease-out" href="#">Status</a>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2 px-3 py-1 bg-surface-container-low border border-outline-variant/15 rounded-full">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="text-[10px] font-label font-semibold uppercase tracking-widest text-secondary">System Online</span>
+</div>
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-bold px-6 py-2.5 rounded-lg hover:scale-95 active:scale-90 transition-transform">
+                Emergency Portal
+            </button>
+<span class="material-symbols-outlined text-rose-400 cursor-pointer" data-icon="sensors_krone">sensors_krx</span>
+</div>
+</nav>
+<main class="relative z-10 pt-20">
+<!-- Hero Section -->
+<section class="min-h-screen flex items-center px-8 max-w-7xl mx-auto py-20">
+<div class="grid lg:grid-cols-2 gap-16 items-center w-full">
+<!-- Left Content -->
+<div class="space-y-8">
+<div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-error/10 border border-error/20">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<span class="text-xs font-label font-bold tracking-widest text-error uppercase">Live Crisis Coordination Platform</span>
+</div>
+<h1 class="text-6xl md:text-7xl font-headline font-bold leading-[1.1] tracking-tight">
+<span class="bg-gradient-to-r from-primary to-tertiary bg-clip-text text-transparent">Instant Emergency Response</span><br/>
+<span class="text-on-surface">for Every Hospitality Venue</span>
+</h1>
+<p class="text-on-surface-variant text-xl max-w-xl leading-relaxed">
+                        RapidResponse synchronizes guests, staff, and first responders through an AI-powered tactical layer, reducing alert latency to seconds.
+                    </p>
+<div class="grid grid-cols-3 gap-4 py-4">
+<div class="flex flex-col gap-1 border-l-2 border-primary/30 pl-4">
+<span class="text-3xl font-headline font-bold text-primary tracking-tighter">3s</span>
+<span class="text-xs font-label uppercase tracking-wider text-on-surface-variant">Alert Speed</span>
+</div>
+<div class="flex flex-col gap-1 border-l-2 border-secondary/30 pl-4">
+<span class="text-3xl font-headline font-bold text-secondary tracking-tighter">4</span>
+<span class="text-xs font-label uppercase tracking-wider text-on-surface-variant">Roles Connected</span>
+</div>
+<div class="flex flex-col gap-1 border-l-2 border-tertiary/30 pl-4">
+<span class="text-3xl font-headline font-bold text-tertiary tracking-tighter">Gemini</span>
+<span class="text-xs font-label uppercase tracking-wider text-on-surface-variant">AI Powered</span>
+</div>
+</div>
+<div class="flex items-center gap-6 pt-4">
+<button class="bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-bold px-8 py-4 rounded-xl flex items-center gap-3 hover:scale-105 transition-transform group">
+                            Select Your Role
+                            <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Right Visual -->
+<div class="relative flex justify-center items-center">
+<div class="relative w-96 h-96">
+<!-- Perspective Rings -->
+<div class="absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 translate-y-24 opacity-40">
+<div class="w-80 h-16 border-2 border-primary/20 rounded-[100%] scale-100 rotate-x-12"></div>
+<div class="w-64 h-12 border-2 border-primary/15 rounded-[100%] scale-100 rotate-x-12"></div>
+<div class="w-48 h-8 border-2 border-primary/10 rounded-[100%] scale-100 rotate-x-12"></div>
+</div>
+<!-- Core Orb -->
+<div class="absolute inset-0 rounded-full bg-gradient-to-tr from-primary to-error-dim hero-orb-glow flex items-center justify-center p-8 overflow-hidden group">
+<img class="w-full h-full object-cover rounded-full mix-blend-overlay opacity-60 scale-110 group-hover:scale-125 transition-transform duration-1000" data-alt="abstract 3d spherical render with glowing core and futuristic energy patterns in shades of crimson and red" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtJr85wgxJSSZnWrId5W94nSIpSLA39TSEMPz308sCjVS7aNkrUY7pRwvKSm3jsMBw8YqJVlUpJ1XYNU7JoOO9kGTCS1DISBj3Mt3oOvMQfrAVqiIhswFrnjLQW3OH1a59tZth3W2BVZpRRB-CRJFepXNJk00B8iOMT3ldVZnDN60y4H7gOT_9z9kS0FTVnB9b8j1jD2H97PvUIjTh_FpgPdn6VKb8BLdNpSy0VnGlQBj-4kVS6cRxS6LLyjwHYrRXY8d4ongReQ"/>
+<div class="absolute inset-0 border-4 border-white/10 rounded-full"></div>
+</div>
+<!-- Rotating Rings -->
+<div class="absolute inset-[-40px] border border-primary/20 rounded-full animate-spin [animation-duration:8s]"></div>
+<div class="absolute inset-[-60px] border border-secondary/10 rounded-full animate-spin [animation-duration:12s] [animation-direction:reverse]"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Marquee -->
+<div class="bg-surface-container-low border-y border-outline-variant/15 py-8 marquee-container">
+<div class="marquee-content flex items-center gap-16 pr-16">
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    Real-Time Sync <span class="w-2 h-2 rounded-full bg-secondary"></span>
+</span>
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    Gemini AI <span class="w-2 h-2 rounded-full bg-primary"></span>
+</span>
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    One-Tap SOS <span class="w-2 h-2 rounded-full bg-error"></span>
+</span>
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    Auto Escalation <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</span>
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    GPS Share <span class="w-2 h-2 rounded-full bg-secondary"></span>
+</span>
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    Analytics <span class="w-2 h-2 rounded-full bg-primary"></span>
+</span>
+<!-- Duplicate for seamless scroll -->
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    Real-Time Sync <span class="w-2 h-2 rounded-full bg-secondary"></span>
+</span>
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    Gemini AI <span class="w-2 h-2 rounded-full bg-primary"></span>
+</span>
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    One-Tap SOS <span class="w-2 h-2 rounded-full bg-error"></span>
+</span>
+<span class="text-xl font-headline font-bold text-on-surface-variant flex items-center gap-4">
+                    Auto Escalation <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</span>
+</div>
+</div>
+<!-- Role Cards -->
+<section class="py-32 px-8 max-w-7xl mx-auto">
+<div class="mb-16 text-center space-y-4">
+<h2 class="text-4xl font-headline font-bold text-on-surface">Precision Roles</h2>
+<p class="text-on-surface-variant">Tailored interfaces for critical response phases.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Guest -->
+<div class="glass-panel p-8 border border-white/5 rounded-xl hover:border-secondary/30 transition-all duration-500 group relative overflow-hidden">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary/5 rounded-full blur-2xl group-hover:bg-secondary/10 transition-colors"></div>
+<span class="material-symbols-outlined text-4xl text-secondary mb-6 block" data-icon="sos">sos</span>
+<h3 class="text-2xl font-headline font-bold mb-4 text-on-surface">Guest</h3>
+<p class="text-on-surface-variant leading-relaxed mb-6">Send SOS &amp; get AI crisis guidance tailored to your location.</p>
+<div class="h-px w-12 bg-secondary/30 group-hover:w-full transition-all duration-500"></div>
+</div>
+<!-- Staff -->
+<div class="glass-panel p-8 border border-white/5 rounded-xl hover:border-tertiary/30 transition-all duration-500 group relative overflow-hidden">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-tertiary/5 rounded-full blur-2xl group-hover:bg-tertiary/10 transition-colors"></div>
+<span class="material-symbols-outlined text-4xl text-tertiary mb-6 block" data-icon="person">person</span>
+<h3 class="text-2xl font-headline font-bold mb-4 text-on-surface">Staff</h3>
+<p class="text-on-surface-variant leading-relaxed mb-6">Receive alerts &amp; coordinate response protocols instantly.</p>
+<div class="h-px w-12 bg-tertiary/30 group-hover:w-full transition-all duration-500"></div>
+</div>
+<!-- Manager -->
+<div class="glass-panel p-8 border border-white/5 rounded-xl hover:border-primary/30 transition-all duration-500 group relative overflow-hidden">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-primary/5 rounded-full blur-2xl group-hover:bg-primary/10 transition-colors"></div>
+<span class="material-symbols-outlined text-4xl text-primary mb-6 block" data-icon="apartment">apartment</span>
+<h3 class="text-2xl font-headline font-bold mb-4 text-on-surface">Manager</h3>
+<p class="text-on-surface-variant leading-relaxed mb-6">Full oversight &amp; real-time incident analytics across the venue.</p>
+<div class="h-px w-12 bg-primary/30 group-hover:w-full transition-all duration-500"></div>
+</div>
+<!-- Responder -->
+<div class="glass-panel p-8 border border-white/5 rounded-xl hover:border-success/30 transition-all duration-500 group relative overflow-hidden" style="--tw-border-opacity: 0.3; border-color: rgba(0, 210, 253, 0.2);">
+<div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary-fixed/5 rounded-full blur-2xl group-hover:bg-secondary-fixed/10 transition-colors"></div>
+<span class="material-symbols-outlined text-4xl text-secondary-fixed mb-6 block" data-icon="emergency">emergency</span>
+<h3 class="text-2xl font-headline font-bold mb-4 text-on-surface">Responder</h3>
+<p class="text-on-surface-variant leading-relaxed mb-6">AI briefings &amp; live situation updates for efficient intervention.</p>
+<div class="h-px w-12 bg-secondary-fixed/30 group-hover:w-full transition-all duration-500"></div>
+</div>
+</div>
+</section>
+<!-- How It Works -->
+<section class="py-32 bg-surface-container-low/50 relative overflow-hidden">
+<div class="max-w-7xl mx-auto px-8">
+<div class="mb-24 text-center">
+<h2 class="text-4xl font-headline font-bold text-on-surface">Tactical Flow</h2>
+<p class="text-on-surface-variant mt-4">Automated escalation from signal to resolution.</p>
+</div>
+<div class="relative flex flex-col md:flex-row justify-between items-start md:items-center gap-12">
+<!-- Connector Line -->
+<div class="hidden md:block absolute top-1/2 left-0 w-full h-[2px] bg-gradient-to-r from-secondary/20 via-primary/20 to-secondary/20 -translate-y-12"></div>
+<div class="relative z-10 flex flex-col items-center text-center gap-6 w-full md:w-48">
+<div class="w-16 h-16 rounded-full bg-surface-bright flex items-center justify-center border border-secondary/50 shadow-[0_0_20px_rgba(0,210,253,0.2)]">
+<span class="material-symbols-outlined text-secondary" data-icon="notifications_active">notifications_active</span>
+</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Guest Alerts</p>
+<p class="text-xs text-on-surface-variant mt-1">Instant SOS Signal</p>
+</div>
+</div>
+<div class="relative z-10 flex flex-col items-center text-center gap-6 w-full md:w-48">
+<div class="w-16 h-16 rounded-full bg-surface-bright flex items-center justify-center border border-primary/50 shadow-[0_0_20px_rgba(255,141,142,0.2)]">
+<span class="material-symbols-outlined text-primary" data-icon="hub">hub</span>
+</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Broadcast</p>
+<p class="text-xs text-on-surface-variant mt-1">Multi-Channel Notify</p>
+</div>
+</div>
+<div class="relative z-10 flex flex-col items-center text-center gap-6 w-full md:w-48">
+<div class="w-16 h-16 rounded-full bg-surface-bright flex items-center justify-center border border-tertiary/50">
+<span class="material-symbols-outlined text-tertiary" data-icon="groups">groups</span>
+</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Staff Responds</p>
+<p class="text-xs text-on-surface-variant mt-1">Unified Mobilization</p>
+</div>
+</div>
+<div class="relative z-10 flex flex-col items-center text-center gap-6 w-full md:w-48">
+<div class="w-16 h-16 rounded-full bg-surface-bright flex items-center justify-center border border-secondary/50">
+<span class="material-symbols-outlined text-secondary" data-icon="description">description</span>
+</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Briefed</p>
+<p class="text-xs text-on-surface-variant mt-1">AI Context Delivery</p>
+</div>
+</div>
+<div class="relative z-10 flex flex-col items-center text-center gap-6 w-full md:w-48">
+<div class="w-16 h-16 rounded-full bg-surface-bright flex items-center justify-center border border-primary/50 shadow-[0_0_30px_rgba(255,141,142,0.3)]">
+<span class="material-symbols-outlined text-primary" data-icon="task_alt">task_alt</span>
+</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Resolved</p>
+<p class="text-xs text-on-surface-variant mt-1">Verified Safety State</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-slate-950 w-full border-t border-white/5 py-12 relative z-10">
+<div class="max-w-7xl mx-auto px-8 flex flex-col md:flex-row justify-between items-center gap-6 font-['Manrope'] text-sm tracking-wide">
+<div class="flex flex-col gap-2">
+<span class="text-lg font-bold text-slate-200">RapidResponse</span>
+<p class="text-slate-500">© 2025 RapidResponse. Google Solution Challenge Submission.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="text-slate-500 hover:text-slate-300 hover:translate-x-1 transition-transform opacity-80 hover:opacity-100" href="#">Documentation</a>
+<a class="text-slate-500 hover:text-slate-300 hover:translate-x-1 transition-transform opacity-80 hover:opacity-100" href="#">Privacy Protocol</a>
+<a class="text-slate-500 hover:text-slate-300 hover:translate-x-1 transition-transform opacity-80 hover:opacity-100" href="#">System Status</a>
+<a class="text-slate-500 hover:text-slate-300 hover:translate-x-1 transition-transform opacity-80 hover:opacity-100" href="#">Contact Command</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="p-2 rounded-lg bg-white/5 border border-white/10 opacity-60">
+<span class="text-[10px] font-label font-bold text-on-surface-variant">NODE: TERMINAL_01</span>
+</div>
+<div class="p-2 rounded-lg bg-white/5 border border-white/10 opacity-60">
+<span class="text-[10px] font-label font-bold text-on-surface-variant">LAT: 37.7749° N</span>
+</div>
+</div>
+</div>
+</footer>
+</body></html>

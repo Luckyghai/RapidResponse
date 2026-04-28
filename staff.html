@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Command Center | RapidResponse</title>
+  <meta name="description" content="Live emergency alert dashboard for hotel staff. Acknowledge, respond, and coordinate all incidents in one place." />
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "secondary": "#00d2fd", "secondary-fixed": "#79dfff", "surface-container-lowest": "#000000",
+            "on-background": "#eef0fb", "surface-container-high": "#1b202a", "background": "#0a0e16",
+            "primary-container": "#ff7579", "surface-dim": "#0a0e16", "on-primary": "#640013",
+            "primary": "#ff8d8e", "error": "#ff7351", "error-container": "#b92902",
+            "surface": "#0a0e16", "on-surface-variant": "#a8abb5", "outline": "#72757f",
+            "surface-container-highest": "#202631", "surface-container-low": "#0f131c",
+            "surface-container": "#151a23", "tertiary-container": "#fe6a34", "surface-variant": "#202631",
+            "primary-fixed-dim": "#ff5963", "secondary-container": "#00677e", "surface-bright": "#262c38",
+            "primary-dim": "#e6133b", "on-surface": "#eef0fb", "tertiary": "#ff8257",
+            "secondary-dim": "#00c3eb", "outline-variant": "#444851"
+          },
+          fontFamily: { "headline": ["Space Grotesk"], "body": ["Manrope"], "label": ["Inter"] }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; display:inline-block; vertical-align:middle; }
+    .glass-panel { background:rgba(32,38,49,0.4); backdrop-filter:blur(24px); border:1px solid rgba(255,255,255,0.08); }
+    .scan-line { background:linear-gradient(to bottom,transparent 50%,rgba(114,117,127,0.05) 50%); background-size:100% 4px; }
+    @keyframes alert-pulse { 0%,100%{ border-color:rgba(255,115,81,0.3); } 50%{ border-color:rgba(255,115,81,0.7); box-shadow:0 0 20px rgba(255,115,81,0.15); } }
+    /* Incident list cards */
+    .incident-card { transition:all 0.2s ease; cursor:pointer; }
+    .incident-card:hover { transform:translateX(4px); background:rgba(255,255,255,0.05) !important; }
+    .incident-card.selected { border-color:rgba(255,115,81,0.5) !important; background:rgba(255,115,81,0.08) !important; }
+    /* Filter tabs */
+    .filter-tab { cursor:pointer; transition:all 0.2s; }
+    .filter-tab.active { background:rgba(255,115,81,0.15); border-color:rgba(255,115,81,0.4); color:#ff7351; }
+    /* Status badges */
+    .badge-new { background:rgba(255,115,81,0.2); color:#ff7351; border-color:rgba(255,115,81,0.35); }
+    .badge-active { background:rgba(255,130,87,0.2); color:#ff8257; border-color:rgba(255,130,87,0.35); }
+    .badge-resolved { background:rgba(34,197,94,0.15); color:#22c55e; border-color:rgba(34,197,94,0.3); }
+    /* Detail panel */
+    #detail-content { display:none; flex-direction:column; height:100%; }
+    #detail-content.visible { display:flex; }
+    /* Select style */
+    .dark-select { background:#151a23; border:1px solid rgba(255,255,255,0.1); color:#eef0fb; border-radius:8px; padding:10px 14px; width:100%; font-family:Manrope,sans-serif; }
+    /* Activity log */
+    .log-item:not(:last-child) { border-bottom:1px solid rgba(255,255,255,0.04); }
+    @media (max-width: 900px) { .staff-grid { grid-template-columns: 1fr !important; } }
+  </style>
+</head>
+
+<body class="bg-background text-on-background font-body min-h-screen relative">
+  <div class="fixed inset-0 pointer-events-none opacity-[0.03] z-0"><div class="absolute inset-0 scan-line"></div></div>
+
+  <!-- Navbar -->
+  <nav class="fixed top-0 w-full z-50 bg-slate-950/60 backdrop-blur-xl border-b border-white/10 flex justify-between items-center px-6 py-4 shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+    <a href="index.html" class="text-2xl font-bold tracking-tighter text-red-400 uppercase italic font-headline">🚨 RapidResponse</a>
+    <div class="flex items-center gap-4">
+      <span class="flex items-center gap-2 text-sm text-on-surface-variant">
+        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>Live
+      </span>
+      <span id="new-count" class="px-3 py-1 rounded-full text-xs font-bold bg-error/20 text-error border border-error/30">0 New</span>
+      <span class="text-xs font-label uppercase tracking-widest border px-3 py-1 rounded-full" style="color:#ff8257;border-color:rgba(255,130,87,0.3);background:rgba(255,130,87,0.08)">STAFF</span>
+    </div>
+  </nav>
+
+  <!-- Page Content -->
+  <div class="pt-20 p-6 max-w-[1300px] mx-auto staff-grid" style="display:grid;grid-template-columns:320px 1fr;gap:24px;min-height:calc(100vh - 80px)">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="flex flex-col gap-5">
+      <div class="sticky top-24">
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="glass-panel p-4 rounded-xl text-center">
+            <div class="text-3xl font-black text-error leading-none mb-1" id="stat-new">0</div>
+            <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant">New</div>
+          </div>
+          <div class="glass-panel p-4 rounded-xl text-center">
+            <div class="text-3xl font-black text-tertiary leading-none mb-1" id="stat-active">0</div>
+            <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant">Active</div>
+          </div>
+          <div class="glass-panel p-4 rounded-xl text-center">
+            <div class="text-3xl font-black text-green-400 leading-none mb-1" id="stat-resolved">0</div>
+            <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant">Resolved</div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="glass-panel p-4 rounded-xl mb-4">
+          <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant mb-3">Filter</div>
+          <div class="flex flex-wrap gap-2">
+            <span class="filter-tab active px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 text-on-surface-variant" data-filter="all" onclick="setFilter('all',this)">All</span>
+            <span class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 text-on-surface-variant" data-filter="new" onclick="setFilter('new',this)">🔴 New</span>
+            <span class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 text-on-surface-variant" data-filter="active" onclick="setFilter('active',this)">🟠 Active</span>
+            <span class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 text-on-surface-variant" data-filter="fire" onclick="setFilter('fire',this)">🔥 Fire</span>
+            <span class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 text-on-surface-variant" data-filter="medical" onclick="setFilter('medical',this)">🚑 Medical</span>
+            <span class="filter-tab px-3 py-1.5 rounded-full text-xs font-bold border border-white/10 text-on-surface-variant" data-filter="security" onclick="setFilter('security',this)">🔒 Security</span>
+          </div>
+        </div>
+
+        <!-- Incident List -->
+        <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant mb-3 px-1">Incidents</div>
+        <div class="flex flex-col gap-2" id="incident-list">
+          <div class="glass-panel p-6 rounded-xl text-center">
+            <div class="text-3xl mb-2 opacity-40">📡</div>
+            <div class="text-sm text-on-surface-variant">Listening for incidents...</div>
+          </div>
+        </div>
+
+        <!-- Demo button -->
+        <button onclick="simulateIncident()"
+          class="w-full mt-4 py-3 rounded-xl text-xs font-label uppercase tracking-widest border border-white/10 text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all">
+          🧪 Simulate New Incident (Demo)
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT DETAIL PANEL -->
+    <div class="glass-panel rounded-2xl flex flex-col min-h-[600px]" id="detail-panel">
+
+      <!-- Empty State -->
+      <div id="empty-detail" class="flex flex-col items-center justify-center flex-1 text-center p-12">
+        <div class="text-6xl opacity-20 mb-4">📋</div>
+        <h3 class="font-headline font-bold text-xl text-on-surface-variant">Select an Incident</h3>
+        <p class="text-sm text-on-surface-variant mt-2">Click any incident on the left to view details and respond</p>
+      </div>
+
+      <!-- Detail Content -->
+      <div id="detail-content" class="flex-1 flex-col">
+        <!-- Header -->
+        <div class="p-6 border-b border-white/8 flex justify-between items-start gap-4">
+          <div>
+            <div class="flex items-center gap-3 mb-3">
+              <span id="d-type-icon" class="text-3xl">⚠️</span>
+              <h2 id="d-title" class="font-headline font-bold text-2xl">Incident</h2>
+              <span id="d-status-badge" class="px-3 py-1 rounded-full text-xs font-bold border badge-new">New</span>
+            </div>
+            <div class="flex gap-4 text-sm text-on-surface-variant">
+              <span>ID: <strong class="text-on-surface" id="d-id">—</strong></span>
+              <span>Room: <strong class="text-on-surface" id="d-room">—</strong></span>
+              <span>Floor: <strong class="text-on-surface" id="d-floor">—</strong></span>
+            </div>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <div class="text-[10px] text-on-surface-variant uppercase tracking-widest">Reported</div>
+            <div class="font-bold text-sm" id="d-time">—</div>
+            <div class="text-xs text-tertiary mt-1" id="d-elapsed">—</div>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6 flex flex-col gap-6 flex-1 overflow-y-auto">
+
+          <!-- Guest Info -->
+          <div>
+            <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant mb-3">Guest Information</div>
+            <div class="glass-panel p-4 rounded-xl flex gap-3">
+              <div class="w-11 h-11 rounded-full bg-surface-container-high flex items-center justify-center text-xl flex-shrink-0">👤</div>
+              <div>
+                <div class="font-bold" id="d-guest">—</div>
+                <div class="text-sm text-on-surface-variant" id="d-desc">No description provided</div>
+                <div class="text-xs text-on-surface-variant mt-1" id="d-gps"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Brief -->
+          <div>
+            <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant mb-3">AI Incident Brief</div>
+            <div class="p-4 rounded-xl" style="background:linear-gradient(135deg,rgba(0,210,253,0.06),rgba(123,47,255,0.04));border:1px solid rgba(0,210,253,0.15)">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="text-base">🤖</span>
+                <span class="text-xs font-bold text-secondary uppercase tracking-widest">Gemini AI Analysis</span>
+                <div id="ai-spinner" class="ml-auto w-4 h-4 rounded-full border-2 border-secondary/30 border-t-secondary animate-spin"></div>
+              </div>
+              <div id="d-ai-brief" class="text-sm leading-relaxed text-on-surface-variant">Generating incident brief...</div>
+            </div>
+          </div>
+
+          <!-- Assign -->
+          <div>
+            <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant mb-3">Assign Responder</div>
+            <div class="flex gap-3">
+              <select id="assignee-select" class="dark-select flex-1">
+                <option value="">— Select team member —</option>
+                <option value="Security Team">🔒 Security Team</option>
+                <option value="Medical Staff">🏥 Medical Staff</option>
+                <option value="Fire Safety">🔥 Fire Safety</option>
+                <option value="Front Desk">🏨 Front Desk</option>
+                <option value="Maintenance">🔧 Maintenance</option>
+                <option value="Manager on Duty">👔 Manager on Duty</option>
+              </select>
+              <button onclick="assignResponder()"
+                class="px-4 py-2 rounded-xl bg-tertiary/20 text-tertiary border border-tertiary/30 font-bold text-sm hover:bg-tertiary/30 transition-all whitespace-nowrap">
+                Assign
+              </button>
+            </div>
+            <div id="d-assigned-to" class="text-sm text-on-surface-variant mt-2"></div>
+          </div>
+
+          <!-- Activity Log -->
+          <div>
+            <div class="text-[10px] font-label uppercase tracking-widest text-on-surface-variant mb-3">Activity Log</div>
+            <div id="d-activity-log" class="flex flex-col gap-1">
+              <div class="text-sm text-on-surface-variant">No activity yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div id="detail-footer" class="p-4 border-t border-white/8 flex gap-3 flex-wrap">
+          <button id="btn-acknowledge" onclick="acknowledgeIncident()"
+            class="flex-1 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-error to-error-container text-white hover:brightness-110 transition-all">
+            ✅ Acknowledge
+          </button>
+          <button id="btn-resolve" onclick="resolveIncident()" style="display:none"
+            class="flex-1 py-3 rounded-xl font-bold text-sm bg-green-500/20 text-green-400 border border-green-500/30 hover:bg-green-500/30 transition-all">
+            ✔ Mark Resolved
+          </button>
+          <button onclick="escalateIncident()"
+            class="flex-1 py-3 rounded-xl font-bold text-sm border border-white/10 text-on-surface-variant hover:bg-surface-container transition-all">
+            ⬆ Escalate to Manager
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3"></div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/staff.js"></script>
+</body>
+</html>
